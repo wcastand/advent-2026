@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { one, oneAlt, two, twoAlt } from "./1";
 
 const mylist = readFileSync("1.txt", "utf-8");
 const list = `57
@@ -26,25 +27,9 @@ const list = `57
 
 `;
 
-function h(input: string) {
-  const list = input.split("\n");
-  const l = list.map((x) => parseInt(x, 10)).filter(Boolean);
-  const hash = new Map<number, number>();
-  for (const key of l) hash.set(key, (hash.get(key) ?? 0) + 1);
-  return hash;
-}
-function day1(input: string) {
-  const r = new Map([...h(input).entries()].sort(([, a], [, b]) => a - b).slice(-3)).keys();
-  return r.toArray();
-}
-function day2(input: string) {
-  const r = new Map([...h(input).entries()].sort(([, a], [, b]) => b - a).slice(-3)).keys();
-  return r.toArray();
-}
-
 test("example", () => {
-  const d = day1(list);
-  const d2 = day2(list);
+  const d = one(list);
+  const d2 = two(list);
   expect(d).toContainAllValues([76, 57, 43]);
   expect(d.reduce((acc, n) => acc * n, 1)).toBe(186276);
 
@@ -53,9 +38,40 @@ test("example", () => {
 });
 
 test("one", () => {
-  const d = day1(mylist);
-  const d2 = day2(mylist);
+  const d = one(mylist);
+  const d2 = two(mylist);
 
   expect(d.reduce((acc, n) => acc * n, 1)).toBe(687028804);
   expect(d2.reduce((acc, n) => acc * n, 1)).toBe(312967830);
+});
+
+test("example (alt)", () => {
+  const d = oneAlt(list);
+  const d2 = twoAlt(list);
+  expect(d).toContainAllValues([76, 57, 43]);
+  expect(d.reduce((acc, n) => acc * n, 1)).toBe(186276);
+
+  expect(d2).toContainAllValues([45, 78, 55]);
+  expect(d2.reduce((acc, n) => acc * n, 1)).toBe(193050);
+});
+
+test("one (alt)", () => {
+  const d = oneAlt(mylist);
+  const d2 = twoAlt(mylist);
+
+  expect(d.reduce((acc, n) => acc * n, 1)).toBe(687028804);
+  expect(d2.reduce((acc, n) => acc * n, 1)).toBe(312967830);
+});
+
+test("alt: any input shape", () => {
+  // Huge values (forces the Map path), no trailing newline.
+  const big = "5000000000\n7\n5000000000\n7\n5000000000\n-3\n7\n123456789\n5000000000\n-3";
+  expect(oneAlt(big)).toEqual([5000000000, 7, -3]);
+  expect(twoAlt(big)).toEqual([123456789, -3, 7]);
+  // Same values as one() for comparison on a tie-free input.
+  expect(oneAlt(big)).toContainAllValues(one(big));
+
+  // Fewer than 3 distinct values, Windows line endings.
+  expect(oneAlt("4\r\n4\r\n9\r\n")).toEqual([4, 9]);
+  expect(oneAlt("")).toEqual([]);
 });
